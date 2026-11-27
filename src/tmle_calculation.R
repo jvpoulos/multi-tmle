@@ -21,7 +21,7 @@ getTMLE <- function(QAW, g_preds_bounded, obs.treatment, Y, outcome.type=c("cont
       # for ATE
       weights  <- rep(1, nrow(obs.treatment))
       
-      clever_covariates <- obs.treatment/g_preds_bounded
+      clever_covariates <- obs.treatment/as.matrix(g_preds_bounded)
     }
     
     # TMLE targeting step - refit outcome model using clever covariates
@@ -43,10 +43,10 @@ getTMLE <- function(QAW, g_preds_bounded, obs.treatment, Y, outcome.type=c("cont
       }
     }else{
       if(outcome.type=="binomial"){
-        Qstar <- data.frame(mapply(qlogis, QAW) + c(clever_covariates%*%coef(updated_model_for_Y), coef(updated_model_for_Y)/g_preds_bounded))
+        Qstar <- data.frame(mapply(qlogis, QAW) + c(clever_covariates%*%coef(updated_model_for_Y), sweep(1/as.matrix(g_preds_bounded), 2, coef(updated_model_for_Y), "*")))
         Qstar <- mapply(plogis,Qstar)
       }else{
-        Qstar <- data.frame(QAW + c(clever_covariates%*%coef(updated_model_for_Y), coef(updated_model_for_Y)/g_preds_bounded))
+        Qstar <- data.frame(QAW + c(clever_covariates%*%coef(updated_model_for_Y), sweep(1/as.matrix(g_preds_bounded), 2, coef(updated_model_for_Y), "*")))
       }
     }
   }

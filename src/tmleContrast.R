@@ -36,6 +36,8 @@ tmle_contrast <- function(Qstar, C, g_preds_bounded, obs.treatment, Y, outcome.t
     
     if(gcomp){
       infcurv[[i]] <-  lapply(1:length(taus), function(t){(Y-MuA) + Mu[,treat_index] - Mu[,ref_index] - taus[[t]][i]})
+    }else if(iptw | aiptw){ # Mu already holds the unit-level IPTW or A-IPTW scores
+      infcurv[[i]] <-  lapply(1:length(taus), function(t){Mu[,treat_index] - Mu[,ref_index] - taus[[t]][i]})
     }else{
       infcurv[[i]] <-  lapply(1:length(taus), function(t){((obs.treatment[,treat_index]/g_preds_bounded[,treat_index])-(obs.treatment[,ref_index]/g_preds_bounded[,ref_index]))*(Y-MuA) + Mu[,treat_index] - Mu[,ref_index] - taus[[t]][i]})
     }
