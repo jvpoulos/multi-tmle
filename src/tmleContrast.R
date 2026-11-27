@@ -41,7 +41,7 @@ tmle_contrast <- function(Qstar, C, g_preds_bounded, obs.treatment, Y, outcome.t
     }
     
     if(!is.null(x)){
-      var[[i]] <- lapply(1:length(taus), function(t){var(infcurv[[i]][[t]][which(x==1)])/sum(x)})
+      var[[i]] <- list(var(infcurv[[i]][[1]])/length(Y), var(infcurv[[i]][[2]][which(x==1)])/sum(x)) # ATE variance on full cohort, CATE variance on subgroup
     }else{
       var[[i]] <- lapply(1:length(taus), function(t){var(infcurv[[i]][[t]])/length(Y)})
     }
